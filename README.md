@@ -1,71 +1,64 @@
-# E-commerce Profit Leak Analysis
+# E-commerce MIS Report and Dashboard (Excel)
 
-Where does an online store lose money? This project analyses 1,500 order lines to find the loss-making products, states and months, and compares sales against monthly category targets.
+An Excel MIS report built from the same data as my [E-commerce Profit Leak Analysis](https://github.com/prithvi-chouhan/ecommerce-profit-leak-analysis) project. It shows sales, profit, loss rows and target achievement in one workbook, with a dashboard, a pivot table with a slicer, and a category lookup.
 
-![Dashboard](dashboard.png)
+![Excel dashboard](excel_dashboard.png)
 
 ## Problem
-A store can look profitable overall and still leak money in parts of the business. The goal is to find where the loss comes from and what to look at first.
 
-## Dataset
-- Public Kaggle dataset: [`benroshan/ecommerce-data`](https://www.kaggle.com/datasets/benroshan/ecommerce-data) (FY 2018-19, practice data, not a real company's records)
-- `List of Orders` (560 rows, 60 fully blank, 500 real orders), `Order Details` (1,500 order lines), `Sales target` (36 rows: 3 categories x 12 months)
+A manager needs one report that answers: how much did we sell, how much profit did we make, where are we losing money, and are we meeting our monthly category targets?
 
-## Cleaning and preparation (Python, Pandas)
-- Dropped 60 fully blank rows from the orders table
-- Merged orders and order details on `Order ID` (inner join): 1,500 rows, 10 columns
-- Flagged loss-making rows (`Profit < 0`) and built category, sub-category, state and month summaries
-- Joined sales with targets on category + month (two-key merge)
-- Saved the cleaned files: `ecommerce_clean.csv`, `sales_target.csv`
+## Data
+
+- Source: public Kaggle practice dataset (`benroshan/ecommerce-data`), cleaned in my Pandas project.
+- Order data: 1,500 order lines (500 orders), 3 categories.
+- Target data: 36 rows (3 categories x 12 months, Apr-2018 to Mar-2019).
+
+## What is in the workbook
+
+| Sheet | What it does |
+|---|---|
+| **Data** | Order lines as an Excel Table named `sales`. I added a `Month` column with `=DATE(YEAR(...), MONTH(...), 1)` to match the target months. |
+| **Summary** | Category-wise Total Sales, Total Profit, Margin %, Loss Rows, Total Target and Achieved % using `SUMIFS` and `COUNTIFS`, with a Total row. |
+| **Target** | Target table (`targets`) with Actual Sales (a two-condition `SUMIFS` on category and month), Achieved % and red/green conditional formatting. |
+| **Pivot** | Pivot table of Sales and Profit by Category with a State slicer. |
+| **Dashboard** | 4 KPI cards, 3 charts (Net Profit by Category, Sales vs Target by Category, Net Profit by Month) and a category lookup using a dropdown and `XLOOKUP`. |
 
 ## Key findings
-- **503 of 1,500 order lines (33.5%) are loss-making**, a total loss of **Rs 44,236**. Net profit is Rs 23,955, so losses wipe out about 65% of the gross profit (Rs 68,191).
-- Only **two sub-categories have a net loss: Tables (Rs -4,011) and Electronic Games (Rs -1,236)**.
-- **Madhya Pradesh and Maharashtra** have the most loss (about 42% of the total loss amount).
-- **April to September are net-loss months**; October to March are profitable (November is the best month, Rs 11,619).
-- Against targets, total sales are about **99%** of target. Electronics beat it (128.1%), Furniture is at 95.7% and Clothing at 79.9%. 20 of 36 category-months missed the target.
 
-## Recommendation
-Review pricing and discounts on Tables and Electronic Games, and investigate why margins fall between April and September.
+- Total sales **Rs 431,502**, total profit **Rs 23,955**, overall margin about 5.6%.
+- **503 of 1,500** order lines (33.5%) are loss-making.
+- Target achieved overall: **98.99%**.
+- By category: Electronics **128.1%** of target, Furniture **95.7%**, Clothing **79.9%**.
+- **20 of 36** category-months missed their target.
+- April to September are loss months overall. October to March are profitable, and November is the best month (Rs 11,619).
+- Furniture has the thinnest margin (about 1.8%), compared with Clothing (8.0%) and Electronics (6.3%).
 
 ## Verification
-Key numbers (loss rows, total loss, net profit by category) were calculated in **Pandas, SQL and Power BI** and matched across all three.
 
-## Tools
-Python (Pandas, Matplotlib), SQL (SQLite), Power BI (DAX measures, data model with a one-to-many relationship)
+All totals match my Pandas, SQL and Power BI results from the main project: Total Sales 431,502, Total Profit 23,955 and 503 loss rows. The 12 monthly profit values add up to 23,955.
 
-## Power BI dashboard
-- KPI cards: Total Loss, Loss Rows %, Total Profit, Achieved %, Avg Loss per Loss Row
-- Net Profit by Category, Target Achieved % by Category, Bottom 5 Sub-Categories by Profit, Net Profit by Month, Top 5 States by Loss
-- Category slicer filters the whole page
+## Excel features used
 
-## How to run
-1. Download the dataset from Kaggle (link above)
-2. Open the notebook and run the setup cell, then the analysis cells
-3. Run `ecommerce_queries.sql` on the `ecommerce_clean` data (6 queries)
-4. Open `ecommerce_dashboard.pbix` in Power BI Desktop
-
-## Files
-| File | What it is |
-|---|---|
-| `ecommerce_analysis.ipynb` | Pandas cleaning and analysis |
-| `ecommerce_queries.sql` | 6 SQL queries |
-| `ecommerce_clean.csv`, `sales_target.csv` | Cleaned data |
-| `ecommerce_dashboard.pbix` | Power BI dashboard |
-| `dashboard.png` | Dashboard screenshot |
+`SUMIFS`, `COUNTIFS`, `XLOOKUP`, `DATE`, `EDATE`, Excel Tables with structured references, Pivot Table and slicer, Data Validation (dropdown), conditional formatting and charts.
 
 ## How I used AI
-I wrote the Pandas, SQL and DAX code myself. I used an AI assistant (Claude) like a tutor: it gave me the analysis tasks step by step, corrected my small mistakes, and drafted insights from my summary tables. I checked every number myself in Pandas, SQL and Power BI before using it. AI is a helper here; no AI model runs inside this project.
 
-| # | What AI said | What I checked | Result |
-|---|---|---|---|
-| 1 | Electronics is the loss-making category | Net profit by category in Pandas | **AI was wrong.** Electronics is profitable (+Rs 10,494); its loss rows are offset by profit rows |
-| 2 | Saree is a profit leak | Sub-category net profit | **AI was wrong.** Saree is +Rs 352, a thin margin, not a loss |
-| 3 | From my category and sub-category summary tables: Furniture has a 1.8% margin vs 8.0% for Clothing; Tables removed about 64% of Furniture's profit; top 3 sub-categories give about 60% of net profit | Recalculated the margins in Pandas; summed Furniture's four sub-categories (Rs 2,298) | **Matched**, so I kept these insights |
-| 4 | Same AI insights covered only the summary tables I gave it | Compared with my own 7 findings | AI missed state, month and target analysis, because it did not see that data |
+I used an AI assistant (Claude) like a tutor: it gave me the steps one by one and corrected my mistakes. For example, it caught my reversed Achieved % formula (Target / Sales instead of Sales / Target) and a Month mismatch that made Actual Sales show 0. I typed and tested the formulas myself, and checked every total against my Pandas results. Some formulas, such as the two-condition `SUMIFS`, were shown to me first and then explained.
 
 ## Limitations
-The dataset is small and public. The reason for the low Clothing sales in July 2018 is not known from the data.
+
+- Built in Excel for the web, so no macros or VBA, and I did not use Power Query.
+- Helper tables for the charts sit on the Dashboard sheet.
+- The data is a public Kaggle practice dataset, not real company data.
+
+## Files
+
+- `ecommerce_mis_dashboard.xlsx`: the workbook
+- `excel_dashboard.png`: dashboard screenshot
+- `README.md`: this file
 
 ## Author
-Prithvi Chouhan | [GitHub](https://github.com/prithvi-chouhan)
+
+Prithvi Chouhan, BCA, University of Kota
+[LinkedIn](https://www.linkedin.com/in/prithvi-chouhan) | [GitHub](https://github.com/prithvi-chouhan)
